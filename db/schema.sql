@@ -21,3 +21,15 @@ CREATE TABLE payment (
         FOREIGN KEY(customer_id) REFERENCES customer(customer_id)
 );
 
+CREATE TABLE ticket (
+    ticket_id INT AUTO_INCREMENT PRIMARY KEY,
+    payment_id INT NOT NULL,
+    screening_id INT NOT NULL,
+    seat_number VARCHAR(10) NOT NULL,
+    CONSTRAINT fk_ticket_payment
+        FOREIGN KEY(payment_id) REFERENCES payment(payment_id),
+    CONSTRAINT fk_ticket_screening
+        FOREIGN KEY(screening_id) REFERENCES (screening_id),
+    CONSTRAINT unique_screening_seat
+        UNIQUE(screening_id, seat_number)
+);
