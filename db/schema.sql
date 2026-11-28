@@ -29,7 +29,7 @@ CREATE TABLE ticket (
     CONSTRAINT fk_ticket_payment
         FOREIGN KEY(payment_id) REFERENCES payment(payment_id),
     CONSTRAINT fk_ticket_screening
-        FOREIGN KEY(screening_id) REFERENCES (screening_id),
+        FOREIGN KEY(screening_id) REFERENCES movierecordmanagement(screening_id),
     CONSTRAINT unique_screening_seat
         UNIQUE(screening_id, seat_number)
 );
