@@ -189,9 +189,34 @@
 
 /* 
 
------ Customer Module -----
+----- Report Module -----
 
 */
+
+#calendarDatePicker {
+  display: flex;
+  gap: 10px;
+  width: 40%;   
+  margin-top: 30px;
+  margin-left: 300px;
+}
+
+#calendarDatePicker label {
+  font-size: 20px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
