@@ -134,6 +134,22 @@ def customerModule():
 					flash('Successfully updated record', 'info')
 					return redirect(url_for('customerModule'))
 
+				# Redirect to the Customer Module
+
+				elif 'customerViewBtn' in request.form:
+					return redirect(url_for('customerModule'))
+
+				# Redirect to the Payment Module
+
+				# Redirect to the Ticket Module
+
+				# Redirect to the Screening Module
+
+				# Redirect to the Report Module
+
+				# elif 'reportViewBtn' in request.form:
+				# 	return redirect(url_for('reportModule'))
+
 			return render_template('customerModule.html', customers=customers, search_query=search_query, filters=filters, customerBtnFlag=customerBtnFlag, updateFlag=updateFlag, customer=customer)
 		except mysql.connector.IntegrityError as e:
 			flash('Email or number already exists', 'error')
@@ -146,6 +162,10 @@ def customerModule():
 			db.close()
 	
 	return redirect(url_for('login'))
+
+# @app.route('/reportModule', methods=['POST', 'GET'])
+# def reportModule():
+# 	pass
 
 def signupAccount():
 	'''Registers a new account.'''
