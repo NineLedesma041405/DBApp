@@ -1,4 +1,6 @@
 from flask import Flask, render_template, url_for, request, flash, redirect, session
+from datetime import datetime, timedelta
+import calendar
 import mysql.connector
 
 app = Flask(__name__)
@@ -171,12 +173,106 @@ def reportModule():
 		db = get_db()
 		cursor = db.cursor()
 
+		movies = []
+
 		try:
 			if request.method == 'POST':
 
+			# Generate the Weekly Report
+
+				if 'weeklyGenerateBtn' in request.form:
+					weekStartingDate = request.form['weekStartingDate']
+					weekEndingDate = (datetime.strptime(weekStartingDate, '%Y-%m-%d').date() + timedelta(days=6)).strftime('%Y-%m-%d')
+
+					cursor.execute(
+						'''
+						SELECT
+							s.movie_id, 
+							s.title,
+							COUNT(DISTINCT s.screening_id) AS number_of_screenings,
+							COUNT(p.payment_id) AS total_seats_sold,
+							(
+								SELECT SUM(seating_capacity)
+								FROM screening
+								WHERE screening_date BETWEEN %s AND %s
+									AND movie_id = s.movie_id
+							) AS total_seating_capacity,
+							ROUND (
+								COUNT(p.payment_id) / 	
+								(
+									SELECT SUM(seating_capacity)
+									FROM screening
+									WHERE screening_date BETWEEN %s AND %s
+										AND movie_id = s.movie_id
+								) * 100, 2
+							) AS occupancy_rate,
+							COALESCE(SUM(p.amount), 0) AS total_revenue
+						FROM screening s
+						LEFT JOIN ticket t
+							ON s.screening_id = t.screening_id
+						LEFT JOIN payment p 
+							ON p.payment_id = t.payment_id 
+								AND p.ticket_paid = 'Paid'
+						WHERE s.screening_date BETWEEN %s AND %s
+						GROUP BY s.movie_id, s.title
+						ORDER BY s.title
+						''', (weekStartingDate, weekEndingDate,
+							  weekStartingDate, weekEndingDate,
+							  weekStartingDate, weekEndingDate))
+
+					movies = cursor.fetchall()
+
+				# Generate Monthly Report
+
+				elif 'monthlyGenerateBtn' in request.form:
+					monthAndYear = request.form['monthAndYear']
+					startDate = datetime.strptime(monthAndYear, "%Y-%m").date()
+					numDays = calendar.monthrange(startDate.year, startDate.month)[1] - 1
+					endDate = startDate + timedelta(days=numDays)
+					monthStartingDate = startDate.strftime('%Y-%m-%d')
+					monthEndingDate = endDate.strftime('%Y-%m-%d')
+
+					cursor.execute(
+						'''
+						SELECT
+							s.movie_id, 
+							s.title,
+							COUNT(DISTINCT s.screening_id) AS number_of_screenings,
+							COUNT(p.payment_id) AS total_seats_sold,
+							(
+								SELECT SUM(seating_capacity)
+								FROM screening
+								WHERE screening_date BETWEEN %s AND %s
+									AND movie_id = s.movie_id
+							) AS total_seating_capacity,
+							ROUND (
+								COUNT(p.payment_id) / 	
+								(
+									SELECT SUM(seating_capacity)
+									FROM screening
+									WHERE screening_date BETWEEN %s AND %s
+										AND movie_id = s.movie_id
+								) * 100, 2
+							) AS occupancy_rate,
+							COALESCE(SUM(p.amount), 0) AS total_revenue
+						FROM screening s
+						LEFT JOIN ticket t
+							ON s.screening_id = t.screening_id
+						LEFT JOIN payment p 
+							ON p.payment_id = t.payment_id 
+								AND p.ticket_paid = 'Paid'
+						WHERE s.screening_date BETWEEN %s AND %s
+						GROUP BY s.movie_id, s.title
+						ORDER BY s.title
+						''', (monthStartingDate, monthEndingDate,
+							  monthStartingDate, monthEndingDate,
+							  monthStartingDate, monthEndingDate))
+
+					movies = cursor.fetchall()
+
 				# Redirect to the Customer Module
 
-				if 'customerViewBtn' in request.form:
+				elif 'customerViewBtn' in request.form:
 					return redirect(url_for('customerModule'))
 
 				# Redirect to the Payment Module
@@ -190,7 +286,7 @@ def reportModule():
 				elif 'reportViewBtn' in request.form:
 					return redirect(url_for('reportModule'))
 
-			return render_template('reportModule.html')
+			return render_template('reportModule.html', movies=movies)
 		except mysql.connector.Error as e:
 			flash('Something went wrong', 'error')
 			return redirect(url_for('customerModule'))

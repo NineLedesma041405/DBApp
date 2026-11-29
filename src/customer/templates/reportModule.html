@@ -30,8 +30,8 @@
 
 	<div id="calendarDatePicker">
 		<label>Weekly Report: </label>
-		<input type="date" name="weekStartingDate">
 		<form method="POST">
+			<input type="date" name="weekStartingDate" required>
 			<button id="weeklyGenerateBtn" name="weeklyGenerateBtn" type="submit" class="btn-subtle theme-inverse">Generate Report</button>
 		</form>
 	</div>
@@ -40,14 +40,44 @@
 
 	<div id="calendarDatePicker">
 		<label>Monthly Report: </label>
-		<input type="month" name="monthAndYear">
 		<form method="POST">
+			<input type="month" name="monthAndYear" required>
 			<button id="monthlyGenerateBtn" name="monthlyGenerateBtn" type="submit" class="btn-subtle theme-inverse">Generate Report</button>
 		</form>
 	</div>
 
-	<!-- -->
-	
+	<!-- Report table -->
+
+	<!-- Customer table -->
+
+	<div id="reportTable" class="border rounded overflow-hidden">
+		<table class="table table-striped mb-0">
+		  <thead>
+		    <tr>
+		      <th scope="col">movie_id</th>
+		      <th scope="col">title</th>
+		      <th scope="col">number_of_screenings</th>
+		      <th scope="col">total_seats_sold</th>
+		      <th scope="col">total_seating_capacity</th>
+		      <th scope="col">occupancy_rate</th>
+		      <th scope="col">total_revenue</th>
+		    </tr>
+		  </thead>
+		  <tbody>
+		  	{% for movie in movies %}
+			    <tr>
+			      <td>{{ movie[0] }}</td>
+			      <td>{{ movie[1] }}</td>
+			      <td>{{ movie[2] }}</td>
+			      <td>{{ movie[3] }}</td>
+			      <td>{{ movie[4] }}</td>
+			      <td>{{ movie[5] }}</td>
+			      <td>{{ movie[6] }}</td>
+			    </tr>
+		    {% endfor %}
+		  </tbody>
+		</table>
+	</div>
 </body>
 </html>
 

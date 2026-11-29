@@ -205,6 +205,12 @@
   font-size: 20px;
 }
 
+#reportTable {
+  width: 75%;
+  margin-top: 25px;
+  margin-left: 300px; 
+}
+
 
 
 
