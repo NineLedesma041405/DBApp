@@ -187,35 +187,35 @@ def reportModule():
 					cursor.execute(
 						'''
 						SELECT
-							s.movie_id, 
-							s.title,
-							COUNT(DISTINCT s.screening_id) AS number_of_screenings,
+							m.movie_id, 
+							m.title,
+							COUNT(DISTINCT m.screening_id) AS number_of_screenings,
 							COUNT(p.payment_id) AS total_seats_sold,
 							(
 								SELECT SUM(seating_capacity)
-								FROM screening
+								FROM movierecordmanagement
 								WHERE screening_date BETWEEN %s AND %s
-									AND movie_id = s.movie_id
+									AND movie_id = m.movie_id
 							) AS total_seating_capacity,
 							ROUND (
 								COUNT(p.payment_id) / 	
 								(
 									SELECT SUM(seating_capacity)
-									FROM screening
+									FROM movierecordmanagement
 									WHERE screening_date BETWEEN %s AND %s
-										AND movie_id = s.movie_id
+										AND movie_id = m.movie_id
 								) * 100, 2
 							) AS occupancy_rate,
 							COALESCE(SUM(p.amount), 0) AS total_revenue
-						FROM screening s
+						FROM movierecordmanagement m
 						LEFT JOIN ticket t
-							ON s.screening_id = t.screening_id
+							ON m.screening_id = t.screening_id
 						LEFT JOIN payment p 
 							ON p.payment_id = t.payment_id 
 								AND p.ticket_paid = 'Paid'
-						WHERE s.screening_date BETWEEN %s AND %s
-						GROUP BY s.movie_id, s.title
-						ORDER BY s.title
+						WHERE m.screening_date BETWEEN %s AND %s
+						GROUP BY m.movie_id, m.title
+						ORDER BY m.title
 						''', (weekStartingDate, weekEndingDate,
 							  weekStartingDate, weekEndingDate,
 							  weekStartingDate, weekEndingDate))
@@ -235,35 +235,35 @@ def reportModule():
 					cursor.execute(
 						'''
 						SELECT
-							s.movie_id, 
-							s.title,
-							COUNT(DISTINCT s.screening_id) AS number_of_screenings,
+							m.movie_id, 
+							m.title,
+							COUNT(DISTINCT m.screening_id) AS number_of_screenings,
 							COUNT(p.payment_id) AS total_seats_sold,
 							(
 								SELECT SUM(seating_capacity)
-								FROM screening
+								FROM movierecordmanagement
 								WHERE screening_date BETWEEN %s AND %s
-									AND movie_id = s.movie_id
+									AND movie_id = m.movie_id
 							) AS total_seating_capacity,
 							ROUND (
 								COUNT(p.payment_id) / 	
 								(
 									SELECT SUM(seating_capacity)
-									FROM screening
+									FROM movierecordmanagement
 									WHERE screening_date BETWEEN %s AND %s
-										AND movie_id = s.movie_id
+										AND movie_id = m.movie_id
 								) * 100, 2
 							) AS occupancy_rate,
 							COALESCE(SUM(p.amount), 0) AS total_revenue
-						FROM screening s
+						FROM movierecordmanagement m
 						LEFT JOIN ticket t
-							ON s.screening_id = t.screening_id
+							ON m.screening_id = t.screening_id
 						LEFT JOIN payment p 
 							ON p.payment_id = t.payment_id 
 								AND p.ticket_paid = 'Paid'
-						WHERE s.screening_date BETWEEN %s AND %s
-						GROUP BY s.movie_id, s.title
-						ORDER BY s.title
+						WHERE m.screening_date BETWEEN %s AND %s
+						GROUP BY m.movie_id, m.title
+						ORDER BY m.title
 						''', (monthStartingDate, monthEndingDate,
 							  monthStartingDate, monthEndingDate,
 							  monthStartingDate, monthEndingDate))
