@@ -31,17 +31,17 @@ INSERT INTO movierecordmanagement (screening_id, movie_id, title, genre, languag
     (12, 2, 'Orbit Nine',       'Sci-Fi',    'English',  132, 'PG',   '2026-12-06', '19:00:00', 'Cinema 2', 48);
 
 
-INSERT INTO payment (payment_id, amount, ticket_paid, date_paid, time_paid) VALUES
-  (1, '400.00', 'Paid', '2026-11-16', '04:07:28'),
-  (2, '500.00', 'Paid', '2026-03-16', '14:11:48'),
-  (3, '350.00', 'Pending', NULL, NULL),
-  (4, '400.00', 'Paid', '2026-05-20', '07:54:47'),
-  (5, '500.00', 'Paid', '2026-04-16', '02:22:46'),
-  (6, '500.00', 'Pending', NULL, NULL),
-  (7, '350.00', 'Pending', NULL, NULL),
-  (8, '350.00', 'Pending', NULL, NULL),
-  (9, '500.00', 'Paid', '2026-10-28', '10:16:18'),
-  (10, '500.00', 'Paid', '2026-07-08', '23:58:30');
+INSERT INTO payment (payment_id, customer_id, amount, ticket_paid, date_paid, time_paid) VALUES
+  (1, 1, '400.00', 'Paid', '2026-11-16', '04:07:28'),
+  (2, 2, '500.00', 'Paid', '2026-03-16', '14:11:48'),
+  (3, 1, '350.00', 'Pending', NULL, NULL),
+  (4, 3, '400.00', 'Paid', '2026-05-20', '07:54:47'),
+  (5, 2, '500.00', 'Paid', '2026-04-16', '02:22:46'),
+  (6, 4, '500.00', 'Pending', NULL, NULL),
+  (7, 3, '350.00', 'Pending', NULL, NULL),
+  (8, 5, '350.00', 'Pending', NULL, NULL),
+  (9, 4, '500.00', 'Paid', '2026-10-28', '10:16:18'),
+  (10, 5, '500.00', 'Paid', '2026-07-08', '23:58:30');
 
 INSERT INTO ticket (ticket_id, payment_id, screening_id, seat_number) VALUES
     (1, 1, 1, 'A1'),
