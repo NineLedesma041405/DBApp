@@ -3,10 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ticket Records - Movie Ticketing System</title>
+    <title>Payment Record Management - Movie Ticketing System</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
     <style>
         body { background-color: #fff; color: #212529; }
         .page-title { padding: 1.25rem 0; border-bottom: 1px solid #dee2e6; box-shadow: 0 .15rem .35rem rgba(0,0,0,.08); }
@@ -15,21 +14,25 @@
         .action-btn { margin-right: .25rem; }
     </style>
 </head>
-
 <body>
     <header class="page-title">
-        <div class="container-fluid px-4">
+        <div class="container-fluid px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h1 class="h2 mb-0">Payment Record Management</h1>
+            <form method="POST" action="{{ url_for('admin_payments') }}" class="d-flex flex-wrap gap-2">
+                <button type="submit" name="customerViewBtn" class="btn btn-sm btn-outline-secondary">Customers</button>
+                <button type="submit" name="screeningViewBtn" class="btn btn-sm btn-outline-secondary">Screenings</button>
+                <button type="submit" name="ticketViewBtn" class="btn btn-sm btn-outline-secondary">Tickets</button>
+                <button type="submit" name="reportViewBtn" class="btn btn-sm btn-outline-secondary">Reports</button>
+            </form>
         </div>
     </header>
 
     <main class="container-fluid px-4 page-content">
-
-       
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {% set bs_cat = 'danger' if category == 'error' else ('info' if category == 'message' else category) %}
+                    <div class="alert alert-{{ bs_cat }} alert-dismissible fade show" role="alert">
                         {{ message }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -37,259 +40,231 @@
             {% endif %}
         {% endwith %}
 
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-md-4">
+                <div class="border rounded p-3">
+                    <div class="text-secondary small">Total Paid</div>
+                    <div class="h4 mb-0">₱{{ "%.2f"|format(total_paid or 0) }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <div class="border rounded p-3">
+                    <div class="text-secondary small">Total Pending</div>
+                    <div class="h4 mb-0">₱{{ "%.2f"|format(total_pending or 0) }}</div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-4">
+                <div class="border rounded p-3">
+                    <div class="text-secondary small">Records Shown</div>
+                    <div class="h4 mb-0">{{ payments|length }}</div>
+                </div>
+            </div>
+        </div>
+
         <section class="mb-4">
             <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+                <form method="GET" action="{{ url_for('admin_payments') }}" class="row g-2 flex-grow-1">
+                    <div class="col-md-2">
+                        <label for="filterPaymentId" class="form-label">Payment ID</label>
+                        <input type="number" min="1" class="form-control" id="filterPaymentId" name="payment_id"
+                               value="{{ filters.payment_id }}" placeholder="e.g. 1">
+                    </div>
 
-                
-                <form method="GET" action="{{ url_for('ticket.ticket_list') }}" class="row g-2 flex-grow-1">
-
-                    <div class="col-md-6">
-                        <label for="movieTitle" class="form-label">Search by Movie Title</label>
-                        <input
-                            type="search"
-                            class="form-control"
-                            id="movieTitle"
-                            name="movie_title"
-                            value="{{ filters.movie_title }}"
-                            placeholder="Enter movie title">
+                    <div class="col-md-2">
+                        <label for="filterCustomerId" class="form-label">Customer ID</label>
+                        <input type="number" min="1" class="form-control" id="filterCustomerId" name="customer_id"
+                               value="{{ filters.customer_id }}" placeholder="e.g. 1">
                     </div>
 
                     <div class="col-md-3">
-                        <label for="screeningFilter" class="form-label">Filter by Screening</label>
-                        <select class="form-select" id="screeningFilter" name="screening_id">
-                            <option value="">All Screenings</option>
-
-                            {% for screening in screening_options %}
-                                <option value="{{ screening.screening_id }}"
-                                    {% if filters.screening_id|string == screening.screening_id|string %}selected{% endif %}>
-                                    Screening {{ screening.screening_id }}
-                                </option>
-                            {% endfor %}
+                        <label for="filterStatus" class="form-label">Status</label>
+                        <select class="form-select" id="filterStatus" name="status">
+                            <option value="">All Statuses</option>
+                            <option value="Paid" {% if filters.status == 'Paid' %}selected{% endif %}>Paid</option>
+                            <option value="Pending" {% if filters.status == 'Pending' %}selected{% endif %}>Pending</option>
                         </select>
                     </div>
 
-                    <div class="col-md-3 d-flex align-items-end gap-2">
-                        <button class="btn btn-outline-secondary w-100" type="submit">
-                            Search
-                        </button>
-                        <a href="{{ url_for('ticket.ticket_list') }}" class="btn btn-outline-secondary w-100">
-                            Clear
-                        </a>
+                    <div class="col-md-2">
+                        <label for="filterDatePaid" class="form-label">Date Paid</label>
+                        <input type="date" class="form-control" id="filterDatePaid" name="date_paid"
+                               value="{{ filters.date_paid }}">
                     </div>
 
+                    <div class="col-md-3 d-flex align-items-end gap-2">
+                        <button class="btn btn-outline-secondary w-100" type="submit">Filter</button>
+                        <a href="{{ url_for('admin_payments') }}" class="btn btn-outline-secondary w-100">Clear</a>
+                    </div>
                 </form>
 
-                <button class="btn btn-secondary" type="button" id="addTicketButton">
-                    <i class="bi bi-plus-lg me-1"></i> Add Ticket
+                <button class="btn btn-secondary" type="button" id="addPaymentButton">
+                    <i class="bi bi-plus-lg me-1"></i> Add Payment
                 </button>
             </div>
 
-            
             <div class="table-responsive border rounded">
                 <table class="table table-striped table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Ticket ID</th>
                             <th>Payment ID</th>
-                            <th>Screening ID</th>
-                            <th>Seat Number</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date Paid</th>
+                            <th>Time Paid</th>
+                            <th>Tickets</th>
                             <th class="text-end">Actions</th>
                         </tr>
                     </thead>
-
                     <tbody>
-                        {% for ticket in tickets %}
+                        {% for p in payments %}
                             <tr>
-                                <td>{{ ticket.ticket_id }}</td>
-                                <td>{{ ticket.payment_id }}</td>
-                                <td>{{ ticket.screening_id }}</td>
-                                <td>{{ ticket.seat_number }}</td>
-
+                                <td>{{ p.payment_id }}</td>
+                                <td>
+                                    {{ p.customer_name or ('Customer #' ~ p.customer_id) }}
+                                    <span class="text-secondary small">(#{{ p.customer_id }})</span>
+                                </td>
+                                <td>₱{{ "%.2f"|format(p.amount or 0) }}</td>
+                                <td>
+                                    <span class="badge {% if p.ticket_paid == 'Paid' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                        {{ p.ticket_paid }}
+                                    </span>
+                                </td>
+                                <td>{{ p.date_paid or '-' }}</td>
+                                <td>{{ p.time_paid or '-' }}</td>
+                                <td>{{ p.ticket_count or 0 }}</td>
                                 <td class="text-end text-nowrap">
+                                    {% if p.ticket_paid != 'Paid' %}
+                                        <form method="POST" action="{{ url_for('admin_payments') }}" class="d-inline">
+                                            <input type="hidden" name="action" value="mark_paid">
+                                            <input type="hidden" name="payment_id" value="{{ p.payment_id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-success action-btn" title="Mark Paid">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
 
-                                    
                                     <button
                                         class="btn btn-sm btn-outline-secondary action-btn"
                                         type="button"
-                                        onclick="viewTicket(this)"
-                                        data-ticket-id="{{ ticket.ticket_id }}"
-                                        data-payment-id="{{ ticket.payment_id }}"
-                                        data-screening-id="{{ ticket.screening_id }}"
-                                        data-seat-number="{{ ticket.seat_number }}"
-                                        data-movie-title="{{ ticket.movie_title }}"
-                                        title="View">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-
-                                    
-                                    <button
-                                        class="btn btn-sm btn-outline-secondary action-btn"
-                                        type="button"
-                                        onclick="editTicket(this)"
-                                        data-ticket-id="{{ ticket.ticket_id }}"
-                                        data-payment-id="{{ ticket.payment_id }}"
-                                        data-screening-id="{{ ticket.screening_id }}"
-                                        data-seat-number="{{ ticket.seat_number }}"
+                                        onclick="openEditModal(this)"
+                                        data-payment-id="{{ p.payment_id }}"
+                                        data-amount="{{ p.amount }}"
+                                        data-status="{{ p.ticket_paid }}"
                                         title="Edit">
                                         <i class="bi bi-pencil"></i>
                                     </button>
 
-                                    
                                     <form
                                         method="POST"
-                                        action="{{ url_for('ticket.ticket_delete', ticket_id=ticket.ticket_id) }}"
+                                        action="{{ url_for('admin_payments') }}"
                                         class="d-inline"
-                                        onsubmit="return confirm('Delete this ticket record?');">
-
+                                        onsubmit="return confirm('Delete payment #{{ p.payment_id }}?');">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="payment_id" value="{{ p.payment_id }}">
                                         <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
-
                                 </td>
                             </tr>
-
                         {% else %}
                             <tr>
-                                <td colspan="5" class="text-center text-secondary py-4">
-                                    No ticket records found.
+                                <td colspan="8" class="text-center text-secondary py-4">
+                                    No payment records found.
                                 </td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
-
-            <div class="text-secondary small mt-2">
-                Showing {{ tickets|length }} ticket record(s).
-            </div>
         </section>
     </main>
 
-   
-    <div class="modal fade" id="ticketModal" tabindex="-1" aria-labelledby="ticketModalLabel" aria-hidden="true">
+    <!-- Add Payment Modal -->
+    <div class="modal fade" id="addPaymentModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-
-                <form id="ticketForm" method="POST" action="{{ url_for('ticket.ticket_add') }}">
-
+                <form method="POST" action="{{ url_for('admin_payments') }}">
+                    <input type="hidden" name="action" value="add">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="ticketModalLabel">Add Ticket Record</h5>
+                        <h5 class="modal-title">Add Payment Record</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-
                     <div class="modal-body">
-
                         <div class="mb-3">
-                            <label for="paymentId" class="form-label">Payment ID</label>
-                            <input type="number" min="1" class="form-control" id="paymentId" name="payment_id" required>
-                            <div class="form-text">Enter an existing payment ID.</div>
+                            <label for="addCustomerId" class="form-label">Customer ID</label>
+                            <input type="number" min="1" class="form-control" id="addCustomerId" name="customer_id" required>
                         </div>
-
                         <div class="mb-3">
-                            <label for="screeningId" class="form-label">Screening ID</label>
-                            <input type="number" min="1" class="form-control" id="screeningId" name="screening_id" required>
-                            <div class="form-text">Enter an existing screening ID.</div>
+                            <label for="addAmount" class="form-label">Amount</label>
+                            <input type="number" step="0.01" min="0.01" class="form-control" id="addAmount" name="amount" required>
                         </div>
-
                         <div class="mb-3">
-                            <label for="seatNumber" class="form-label">Seat Number</label>
-                            <input type="text" maxlength="10" class="form-control" id="seatNumber" name="seat_number" placeholder="e.g. A1" required>
+                            <label for="addStatus" class="form-label">Status</label>
+                            <select class="form-select" id="addStatus" name="ticket_paid">
+                                <option value="Pending" selected>Pending</option>
+                                <option value="Paid">Paid</option>
+                            </select>
                         </div>
-
                     </div>
-
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-secondary">Save Record</button>
+                        <button type="submit" class="btn btn-secondary">Save Payment</button>
                     </div>
-
                 </form>
             </div>
         </div>
     </div>
 
-    
-    <div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="viewModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-sm">
+    <!-- Edit Payment Modal -->
+    <div class="modal fade" id="editPaymentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
             <div class="modal-content">
-
-                <div class="modal-header">
-                    <h5 class="modal-title" id="viewModalLabel">Ticket Details</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-
-                <div class="modal-body" id="ticketDetails"></div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                </div>
-
+                <form method="POST" action="{{ url_for('admin_payments') }}">
+                    <input type="hidden" name="action" value="update">
+                    <input type="hidden" name="payment_id" id="editPaymentId">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Update Payment Record</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="editAmount" class="form-label">Amount</label>
+                            <input type="number" step="0.01" min="0.01" class="form-control" id="editAmount" name="amount" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editStatus" class="form-label">Status</label>
+                            <select class="form-select" id="editStatus" name="ticket_paid">
+                                <option value="Pending">Pending</option>
+                                <option value="Paid">Paid</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-secondary">Update Payment</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
     <script>
-        const ticketModal = new bootstrap.Modal(document.getElementById('ticketModal'));
-        const viewModal = new bootstrap.Modal(document.getElementById('viewModal'));
+        const addPaymentModal = new bootstrap.Modal(document.getElementById('addPaymentModal'));
+        const editPaymentModal = new bootstrap.Modal(document.getElementById('editPaymentModal'));
 
-        const ticketForm = document.getElementById('ticketForm');
+        document.getElementById('addPaymentButton').addEventListener('click', () => {
+            addPaymentModal.show();
+        });
 
-        const addTicketUrl = "{{ url_for('ticket.ticket_add') }}";
-        const editTicketUrl = "{{ url_for('ticket.ticket_edit', ticket_id=0) }}";
-
-        
-        function openAddModal() {
-            ticketForm.reset();
-            ticketForm.action = addTicketUrl;
-
-            document.getElementById('ticketModalLabel').textContent = 'Add Ticket Record';
-
-            ticketModal.show();
+        function openEditModal(btn) {
+            document.getElementById('editPaymentId').value = btn.dataset.paymentId;
+            document.getElementById('editAmount').value = btn.dataset.amount;
+            document.getElementById('editStatus').value = btn.dataset.status;
+            editPaymentModal.show();
         }
-
-        
-        function editTicket(button) {
-            const id = button.dataset.ticketId;
-
-            document.getElementById('paymentId').value = button.dataset.paymentId;
-            document.getElementById('screeningId').value = button.dataset.screeningId;
-            document.getElementById('seatNumber').value = button.dataset.seatNumber;
-
-            ticketForm.action = editTicketUrl.replace('/0/edit', '/' + id + '/edit');
-
-            document.getElementById('ticketModalLabel').textContent = 'Update Ticket Record';
-
-            ticketModal.show();
-        }
-
-        
-        function viewTicket(button) {
-            const details = document.getElementById('ticketDetails');
-
-            details.innerHTML = `
-                <dl class="row mb-0">
-                    <dt class="col-6">Ticket ID</dt>
-                    <dd class="col-6">${button.dataset.ticketId}</dd>
-
-                    <dt class="col-6">Payment ID</dt>
-                    <dd class="col-6">${button.dataset.paymentId}</dd>
-
-                    <dt class="col-6">Screening ID</dt>
-                    <dd class="col-6">${button.dataset.screeningId}</dd>
-
-                    <dt class="col-6">Seat Number</dt>
-                    <dd class="col-6">${button.dataset.seatNumber}</dd>
-                </dl>
-            `;
-
-            viewModal.show();
-        }
-
-        document.getElementById('addTicketButton').addEventListener('click', openAddModal);
     </script>
-
 </body>
 </html>
