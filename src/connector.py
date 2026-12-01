@@ -5,7 +5,7 @@ def get_connection():
     return mysql.connector.connect(
         host="localhost",
         user="root",
-        password="NewPass123!",
+        password="root",
         database="movie_ticketing_system"
     )
 
