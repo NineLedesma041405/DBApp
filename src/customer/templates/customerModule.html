@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Movie Ticketing System</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+	<!-- Link to bootstrap -->
+
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+</head>
+<body>
+
+	<!-- Title -->
+
+	<div id="moduleHeader">Customers</div>
+
+	<!-- Navigation -->
+
+	<form id="navigation" method="POST">
+		<button id="customerViewBtn" name="customerViewBtn" type="submit" class="btn-subtle theme-inverse">☺︎ Customers</button>
+		<button id="paymentViewBtn" name="paymentViewBtn" type="submit" class="btn-subtle theme-inverse">⛁ Payments</button>
+		<button id="ticketViewBtn" name="ticketViewBtn" type="submit" class="btn-subtle theme-inverse">𖤘 Tickets</button>
+		<button id="screeningViewBtn" name="screeningViewBtn" type="submit" class="btn-subtle theme-inverse">▹ Screenings</button>
+		<button id="reportViewBtn" name="reportViewBtn" type="submit" class="btn-subtle theme-inverse">✍︎ Report</button>
+	</form>
+
+	<!-- Search bar and filter dropdown -->
+
+	<form id="searchBar" method="POST">
+	  <div class="combobox" data-bs-toggle="combobox" data-bs-name="language">
+	    <input class="form-control combobox-input" id="editableLanguage" name="search_query" placeholder="Search customer records" value="{{ search_query }}">
+	  </div>
+	  <select name="filters">
+	  	<option value="customer_id" {% if filters=="customer_id"%}selected="selected"{% endif %}>ID</option>
+	  	<option value="first_name" {% if filters=="first_name"%}selected="selected"{% endif %}>First name</option>
+	  	<option value="last_name" {% if filters=="last_name"%}selected="selected"{% endif %}>Last name</option>
+	  	<option value="email_address" {% if filters=="email_address"%}selected="selected"{% endif %}>Email</option>
+		<option value="mobile_number" {% if filters=="mobile_number"%}selected="selected"{% endif %}>Mobile number</option>
+		<option value="age" {% if filters=="age"%}selected="selected"{% endif %}>Age</option>
+	  </select>
+	</form>
+
+	<!-- Add customer -->
+
+	<div id="addCustomerFunction">
+
+		<!-- Add customer button -->
+
+		<form method="POST">
+			<button id="addCustomerBtn" name="addCustomerBtn" type="submit" class="btn-subtle theme-inverse">+ Add customer</button>
+		</form>
+
+	  	<!-- Add customer message -->
+
+	  	<div id="addCustomerMessage">
+	  		{% with messages = get_flashed_messages(with_categories=true) %}
+	  			{% if messages %}
+	  				{% for category, msg in messages %}
+	  					<p class="{{ category }}">{{ msg }}</p>
+	  				{% endfor %}
+	  			{% endif %}
+	  		{% endwith %}
+	 	</div>
+ 	</div>
+
+	<!-- Customer table -->
+
+	<div id="customerTable" class="border rounded overflow-hidden">
+		<table class="table table-striped mb-0">
+		  <thead>
+		    <tr>
+		      <th scope="col">customer_id</th>
+		      <th scope="col">first_name</th>
+		      <th scope="col">last_name</th>
+		      <th scope="col">email_address</th>
+		      <th scope="col">mobile_number</th>
+		      <th scope="col">age</th>
+		      <th scope="col">actions</th>
+		    </tr>
+		  </thead>
+		  <tbody>
+		  	{% for customer in customers %}
+			    <tr>
+			      <td>{{ customer[0] }}</td>
+			      <td>{{ customer[1] }}</td>
+			      <td>{{ customer[2] }}</td>
+			      <td>{{ customer[3] }}</td>
+			      <td>{{ customer[4] }}</td>
+			      <td>{{ customer[5] }}</td>
+			      <td>
+			      	<form method="POST">
+				      	<button name="deleteBtn" value="{{ customer[0] }}" type="submit">Delete</button>
+				      	<br>
+				      	<button name="updateBtn" value="{{ customer[0] }}" type="submit">Update</button>
+			      	</form>
+			      </td>
+			    </tr>
+		    {% endfor %}
+		  </tbody>
+		</table>
+	</div>
+
+	<!-- Add customer form -->
+
+	{% if customerBtnFlag %}
+		<form id="customerForm" method="POST">
+
+		  <!-- First name input -->
+
+		  <div class="mb-3">
+		  	<label for="firstNameInput" class="form-label">First name</label>
+		  	<input type="text" class="form-control" id="firstNameInput" name="first_name" minlength="1" maxlength ="50" required>
+		  </div>
+
+		  <!-- Last name input -->
+
+		  <div class="mb-3">
+		  	<label for="lastNameInput" class="form-label">Last name</label>
+		  	<input type="text" class="form-control" id="lastNameInput" name="last_name" minlength="1" maxlength ="50" required>
+		  </div>
+
+		  <!-- Email address input -->
+
+		  <div class="mb-3">
+		    <label for="emailAddressInput" class="form-label">Email address</label>
+		    <input type="email" class="form-control" id="emailAddressInput" name="email_address" maxlength="255" required>
+		  </div>
+
+		  <!-- Mobile number input -->
+
+		  <div class="mb-3">
+			<label for="mobileNumberInput" class="form-label">Mobile number</label>
+			<input type="tel" class="form-control" id="mobileNumberInput" name="mobile_number" pattern="^(09)\d{9}$" maxlength="20" required>
+		  </div>
+
+		  <!-- Age input -->
+
+		  <div class="mb-3">
+			<label for="ageInput" class="form-label">Age</label>
+			<input type="number" class="form-control" id="ageInput" name="age" min="1" max="255" required>
+		  </div>
+
+		  <!-- Submit customer button -->
+
+		  <button type="submit" name="submitCustomerBtn" class="btn-solid theme-primary">Add customer</button>
+		  <br>
+		  <a href="{{ url_for('customerModule') }}">Exit</a>
+		</form>
+	{% endif %}
+
+	<!-- Update customer record form -->
+
+	{% if updateFlag %}
+		<form id="customerForm" method="POST">
+
+		  <!-- First name input -->
+
+		  <div class="mb-3">
+		  	<label for="firstNameInput" class="form-label">First name</label>
+		  	<input value="{{ customer[1] }}" type="text" class="form-control" id="firstNameInput" name="first_name" minlength="1" maxlength ="50" required>
+		  </div>
+
+		  <!-- Last name input -->
+
+		  <div class="mb-3">
+		  	<label for="lastNameInput" class="form-label">Last name</label>
+		  	<input value="{{ customer[2] }}" type="text" class="form-control" id="lastNameInput" name="last_name" minlength="1" maxlength ="50" required>
+		  </div>
+
+		  <!-- Email address input -->
+
+		  <div class="mb-3">
+		    <label for="emailAddressInput" class="form-label">Email address</label>
+		    <input value="{{ customer[3] }}" type="email" class="form-control" id="emailAddressInput" name="email_address" maxlength="255" required>
+		  </div>
+
+		  <!-- Mobile number input -->
+
+		  <div class="mb-3">
+			<label for="mobileNumberInput" class="form-label">Mobile number</label>
+			<input value="{{ customer[4] }}" type="tel" class="form-control" id="mobileNumberInput" name="mobile_number" pattern="^(09)\d{9}$" maxlength="20" required>
+		  </div>
+
+		  <!-- Age input -->
+
+		  <div class="mb-3">
+			<label for="ageInput" class="form-label">Age</label>
+			<input value="{{ customer[5] }}" type="number" class="form-control" id="ageInput" name="age" min="1" max="255" required>
+		  </div>
+
+		  <!-- Submit update button -->
+
+		  <button value="{{ customer[0] }}" type="submit" name="submitUpdateBtn" class="btn-solid theme-primary">Update record</button>
+		  <br>
+		  <a href="{{ url_for('customerModule') }}">Exit</a>
+		</form>
+	{% endif %}
+</body>
+</html>

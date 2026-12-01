@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Movie Ticketing System</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+	<!-- Link to bootstrap -->
+
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+</head>
+<body>
+
+	<!-- Title -->
+
+	<div id="moduleHeader">Report</div>
+
+	<!-- Navigation -->
+
+	<form id="navigation" method="POST">
+		<button id="customerViewBtn" name="customerViewBtn" type="submit" class="btn-subtle theme-inverse">☺︎ Customers</button>
+		<button id="paymentViewBtn" name="paymentViewBtn" type="submit" class="btn-subtle theme-inverse">⛁ Payments</button>
+		<button id="ticketViewBtn" name="ticketViewBtn" type="submit" class="btn-subtle theme-inverse">𖤘 Tickets</button>
+		<button id="screeningViewBtn" name="screeningViewBtn" type="submit" class="btn-subtle theme-inverse">▹ Screenings</button>
+		<button id="reportViewBtn" name="reportViewBtn" type="submit" class="btn-subtle theme-inverse">✍︎ Report</button>
+	</form>
+
+	<!-- Calendar date picker -->
+
+	<div id="calendarDatePicker">
+		<label>Weekly Report: </label>
+		<form method="POST">
+			<input type="date" name="weekStartingDate" required>
+			<button id="weeklyGenerateBtn" name="weeklyGenerateBtn" type="submit" class="btn-subtle theme-inverse">Generate Report</button>
+		</form>
+	</div>
+
+	<!-- Month and year dropwdown -->
+
+	<div id="calendarDatePicker">
+		<label>Monthly Report: </label>
+		<form method="POST">
+			<input type="month" name="monthAndYear" required>
+			<button id="monthlyGenerateBtn" name="monthlyGenerateBtn" type="submit" class="btn-subtle theme-inverse">Generate Report</button>
+		</form>
+	</div>
+
+	<!-- Report table -->
+
+	<!-- Customer table -->
+
+	<div id="reportTable" class="border rounded overflow-hidden">
+		<table class="table table-striped mb-0">
+		  <thead>
+		    <tr>
+		      <th scope="col">movie_id</th>
+		      <th scope="col">title</th>
+		      <th scope="col">number_of_screenings</th>
+		      <th scope="col">total_seats_sold</th>
+		      <th scope="col">total_seating_capacity</th>
+		      <th scope="col">occupancy_rate</th>
+		      <th scope="col">total_revenue</th>
+		    </tr>
+		  </thead>
+		  <tbody>
+		  	{% for movie in movies %}
+			    <tr>
+			      <td>{{ movie[0] }}</td>
+			      <td>{{ movie[1] }}</td>
+			      <td>{{ movie[2] }}</td>
+			      <td>{{ movie[3] }}</td>
+			      <td>{{ movie[4] }}</td>
+			      <td>{{ movie[5] }}</td>
+			      <td>{{ movie[6] }}</td>
+			    </tr>
+		    {% endfor %}
+		  </tbody>
+		</table>
+	</div>
+</body>
+</html>
