@@ -204,46 +204,68 @@
         }
 
         function deleteTicket(id) {
-            const ticket = tickets.find(item => item.ticket_id === id);
-            if (!ticket) return;
-            if (confirm(`Delete ticket record #${id}?`)) {
-                tickets = tickets.filter(item => item.ticket_id !== id);
-                renderTickets();
+    if (confirm('Delete this ticket record?')) {
+        for (var i = 0; i < tickets.length; i++) {
+            if (tickets[i].ticket_id == id) {
+                tickets.splice(i, 1);
+                break;
             }
         }
 
-        form.addEventListener('submit', function (event) {
-            event.preventDefault();
-            const idValue = document.getElementById('ticketId').value;
-            const paymentId = Number(document.getElementById('paymentId').value);
-            const screeningId = Number(document.getElementById('screeningId').value);
-            const seatNumber = document.getElementById('seatNumber').value.trim().toUpperCase();
-            const currentId = idValue ? Number(idValue) : null;
-            const error = document.getElementById('formError');
+        renderTickets();
+    }
+}
 
-            const duplicateSeat = tickets.some(ticket =>
-                ticket.screening_id === screeningId &&
-                ticket.seat_number.toLowerCase() === seatNumber.toLowerCase() &&
-                ticket.ticket_id !== currentId
-            );
-            if (duplicateSeat) {
-                error.textContent = 'That seat is already assigned in this screening. Choose another seat.';
-                error.classList.remove('d-none');
-                return;
+       form.onsubmit = function(event) {
+    event.preventDefault();
+
+    var id = document.getElementById('ticketId').value;
+    var paymentId = Number(document.getElementById('paymentId').value);
+    var screeningId = Number(document.getElementById('screeningId').value);
+    var seatNumber = document.getElementById('seatNumber').value.trim().toUpperCase();
+    var error = document.getElementById('formError');
+
+    for (var i = 0; i < tickets.length; i++) {
+        if (tickets[i].screening_id == screeningId &&
+            tickets[i].seat_number.toLowerCase() == seatNumber.toLowerCase() &&
+            tickets[i].ticket_id != id) {
+
+            error.textContent = 'That seat is already assigned in this screening. Choose another seat.';
+            error.classList.remove('d-none');
+            return;
+        }
+    }
+
+    if (id === '') {
+        var newId = 1;
+
+        for (var i = 0; i < tickets.length; i++) {
+            if (tickets[i].ticket_id >= newId) {
+                newId = tickets[i].ticket_id + 1;
             }
+        }
 
-            const record = { payment_id: paymentId, screening_id: screeningId, seat_number: seatNumber };
-            if (currentId) {
-                const index = tickets.findIndex(ticket => ticket.ticket_id === currentId);
-                if (index !== -1) tickets[index] = { ticket_id: currentId, ...record };
-            } else {
-                const nextId = tickets.length ? Math.max(...tickets.map(ticket => ticket.ticket_id)) + 1 : 1;
-                tickets.push({ ticket_id: nextId, ...record });
-            }
-
-            ticketModal.hide();
-            renderTickets();
+        tickets.push({
+            ticket_id: newId,
+            payment_id: paymentId,
+            screening_id: screeningId,
+            seat_number: seatNumber
         });
+
+    } else {
+        for (var i = 0; i < tickets.length; i++) {
+            if (tickets[i].ticket_id == id) {
+                tickets[i].payment_id = paymentId;
+                tickets[i].screening_id = screeningId;
+                tickets[i].seat_number = seatNumber;
+                break;
+            }
+        }
+    }
+
+    ticketModal.hide();
+    renderTickets();
+};
 
         document.getElementById('addTicketButton').addEventListener('click', openAddModal);
         document.getElementById('searchInput').addEventListener('input', renderTickets);
