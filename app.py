@@ -5,11 +5,13 @@ import mysql.connector
 from src.connector import get_connection 
 from src.movie.routes import movie_bp
 from src.payment.routes import payment_bp
+from src.ticket.routes import ticket_bp
 
 app = Flask(__name__, template_folder='ui')
 app.secret_key = 'hello'
 app.register_blueprint(movie_bp)
 app.register_blueprint(payment_bp)
+app.register_blueprint(ticket_bp)
 
 # ADMIN CREDENTIALS
 
