@@ -13,7 +13,23 @@
     <div class="py-5 text-center">
       <h2>Ticket Payment</h2>
       <p class="lead">Review your selected ticket.</p>
+      <div class="d-flex justify-content-center gap-2">
+        <a href="{{ url_for('homepage') }}" class="btn btn-sm btn-outline-secondary">Back to Now Showing</a>
+        <a href="{{ url_for('seatmap_page') }}" class="btn btn-sm btn-outline-secondary">Seat Map</a>
+      </div>
     </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          {% set bs_cat = 'danger' if category == 'error' else ('info' if category == 'message' else category) %}
+          <div class="alert alert-{{ bs_cat }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
 
     <div class="row g-5">
       <div class="col-md-5 col-lg-4 order-md-last">
@@ -30,13 +46,11 @@
                   {% if p.seat_number %}(Seat {{ p.seat_number }}){% endif %}
                 </h6>
                 <small class="text-muted">
-                  {{ p.customer_name or ('Customer #' ~ p.customer_id) }} &bull; {{ p.ticket_paid }}
+                  {{ p.customer_name or ('Customer #' ~ p.customer_id) }} &bull;
+                  <span class="fw-semibold {% if p.ticket_paid == 'Paid' %}text-success{% else %}text-warning{% endif %}">
+                    {{ p.ticket_paid }}
+                  </span>
                 </small>
-                {% if p.ticket_paid == 'Pending' %}
-                  <form action="/payment/{{ p.payment_id }}/pay" method="post" class="mt-2">
-                    <button type="submit" class="btn btn-sm btn-success">Mark Paid</button>
-                  </form>
-                {% endif %}
               </div>
               <span class="text-muted">₱{{ "%.2f"|format(p.amount|float) }}</span>
             </li>
@@ -53,22 +67,26 @@
 
       <div class="col-md-7 col-lg-8">
         <h4 class="mb-3">Payment Details</h4>
-        <form action="/payment/submit" method="post" class="needs-validation" novalidate>
+        <form action="/payment/submit" method="post">
           <div class="row g-3">
-              <div class="col-sm-6">
-                <label class="form-label">Paying As</label>
-                <input type="text" class="form-control" value="{{ customer.first_name }} {{ customer.last_name }}" readonly>
-              </div>
-              <div class="invalid-feedback">
-                Customer is required.
-              </div>
+            <div class="col-sm-6">
+              <label class="form-label">Paying As</label>
+              <input type="text" class="form-control" value="{{ customer.first_name }} {{ customer.last_name }}" readonly>
+            </div>
 
             <div class="col-sm-6">
               <label for="amount" class="form-label">Amount</label>
-              <input type="number" step="0.01" min="0.01" class="form-control" id="amount" name="amount" placeholder="350.00" required>
-              <div class="invalid-feedback">
-                Valid amount is required.
-              </div>
+              <input
+                type="number"
+                step="0.01"
+                min="0.01"
+                class="form-control"
+                id="amount"
+                name="amount"
+                value="{{ '%.2f'|format(total_amount|default(0)|float) if (total_amount|default(0)|float) > 0 else '' }}"
+                placeholder="350.00"
+                required
+              >
             </div>
 
             <div class="col-12">

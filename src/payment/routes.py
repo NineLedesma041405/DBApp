@@ -1,6 +1,7 @@
-from flask import Blueprint, redirect, render_template, request, session, url_for
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from src.connector import get_connection
 from src.payment.functions import add_payment, get_all_payments, mark_payment_paid
+import mysql.connector
 
 payment_bp = Blueprint("payment", __name__, url_prefix="/payment")
 
@@ -42,8 +43,36 @@ def submit_payment():
     if not customer_id:
         return redirect(url_for("login"))
 
-    amount = request.form.get("amount")
-    add_payment(customer_id, amount, ticket_paid="Pending")
+    raw_amount = (request.form.get("amount") or "").strip()
+    try:
+        amount = float(raw_amount)
+    except ValueError:
+        flash("Please enter a valid payment amount.", "warning")
+        return redirect(url_for("payment.payment_page"))
+
+    if amount <= 0:
+        flash("Amount must be greater than 0.", "warning")
+        return redirect(url_for("payment.payment_page"))
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            """
+            INSERT INTO payment (customer_id, amount, ticket_paid, date_paid, time_paid)
+            VALUES (%s, %s, 'Paid', CURDATE(), CURTIME())
+            """,
+            (customer_id, amount),
+        )
+        conn.commit()
+        flash(f"Payment of ₱{amount:.2f} completed and recorded as Paid.", "success")
+    except mysql.connector.Error:
+        conn.rollback()
+        flash("Database error while processing payment.", "danger")
+    finally:
+        cursor.close()
+        conn.close()
+
     return redirect(url_for("payment.payment_page"))
 
 
