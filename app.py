@@ -144,6 +144,9 @@ def customerModule():
 
 				# Redirect to the Screening Module
 
+				elif 'screeningViewBtn' in request.form:
+					return redirect(url_for('movie.movie_list'))
+
 				# Redirect to the Report Module
 
 				elif 'reportViewBtn' in request.form:
@@ -278,6 +281,9 @@ def reportModule():
 
 				# Redirect to the Screening Module
 
+				elif 'screeningViewBtn' in request.form:
+					return redirect(url_for('movie.movie_list'))
+
 				# Redirect to the Report Module
 
 				elif 'reportViewBtn' in request.form:
@@ -349,7 +355,9 @@ def loginAccount():
 
 		if row:
 			session['customer_id'] = row[0]
-			return redirect(url_for('movie.movie_list'))
+
+			# Redirect to view for customers
+			return redirect(url_for('login')) # temporary redirect
 		else:
 			flash('Account does not exist', 'error')
 			return redirect(url_for('login'))
