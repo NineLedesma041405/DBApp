@@ -19,13 +19,13 @@
         <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
           <li class="nav-item"><a class="nav-link active" href="{{ url_for('homepage') }}">Now Showing</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ url_for('seatmap_page') }}">Seat Map</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('payment_page') }}">My Payments</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('payment.payment_page') }}">My Payments</a></li>
         </ul>
         <div class="d-flex align-items-center gap-2">
           {% if customer %}
             <span class="text-muted small me-1">{{ customer.first_name }} {{ customer.last_name }}</span>
           {% endif %}
-          <a class="btn btn-outline-dark" href="{{ url_for('payment_page') }}">
+          <a class="btn btn-outline-dark" href="{{ url_for('payment.payment_page') }}">
             <i class="bi-credit-card me-1"></i>
             Payments
             <span class="badge bg-dark text-white ms-1 rounded-pill">{{ payment_count or 0 }}</span>
@@ -72,4 +72,20 @@
                 </div>
                 <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
                   <div class="d-grid gap-2">
-                    <a class="btn btn-outline-dark" href="{{ url_for('seatmap_page', screening_id=m.screening
+                    <a class="btn btn-outline-dark" href="{{ url_for('seatmap_page', screening_id=m.screening_id) }}">Select Seats</a>
+                    <a class="btn btn-dark" href="{{ url_for('screening_detail', screening_id=m.screening_id) }}">Details</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-5 text-muted">No screenings available right now.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
