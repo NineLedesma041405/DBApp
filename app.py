@@ -142,6 +142,9 @@ def customerModule():
 
 				# Redirect to the Ticket Module
 
+				elif 'ticketViewBtn' in request.form:
+					return redirect(url_for('ticket.ticket_list'))
+
 				# Redirect to the Screening Module
 
 				elif 'screeningViewBtn' in request.form:
@@ -278,6 +281,9 @@ def reportModule():
 				# Redirect to the Payment Module
 
 				# Redirect to the Ticket Module
+
+				elif 'ticketViewBtn' in request.form:
+					return redirect(url_for('ticket.ticket_list'))
 
 				# Redirect to the Screening Module
 
