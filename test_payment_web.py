@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request
-from src.payment.functions import add_payment, get_all_payments  # adjust module path to match your file name
+from src.payment.functions import add_payment, get_all_payments  
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder="ui")
 
 
 @app.route("/", methods=["GET"])

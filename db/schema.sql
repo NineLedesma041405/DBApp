@@ -1,4 +1,5 @@
 # INSERT TABLES HERE (ALL RECORD MANAGEMENT ROWS)
+DROP DATABASE IF EXISTS movie_ticketing_system;
 CREATE DATABASE movie_ticketing_system;
 USE movie_ticketing_system;
 
@@ -13,6 +14,7 @@ CREATE TABLE customer (
 
 CREATE TABLE payment (
     payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
     amount DECIMAL(10, 2) NOT NULL, 
     ticket_paid ENUM('Paid', 'Pending') NOT NULL,
     date_paid DATE NULL,
