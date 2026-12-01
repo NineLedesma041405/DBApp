@@ -19,9 +19,9 @@
         <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
           <li class="nav-item"><a class="nav-link" href="{{ url_for('homepage') }}">Now Showing</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ url_for('seatmap_page') }}">Seat Map</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('payment_page') }}">My Payments</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('payment.payment_page') }}">My Payments</a></li>
         </ul>
-        <a class="btn btn-outline-dark" href="{{ url_for('payment_page') }}">
+        <a class="btn btn-outline-dark" href="{{ url_for('payment.payment_page') }}">
           <i class="bi-credit-card me-1"></i>
           Payments
           <span class="badge bg-dark text-white ms-1 rounded-pill">{{ payment_count or 0 }}</span>
@@ -99,7 +99,7 @@
       <div class="list-group shadow-sm">
         {% for s in other_screenings %}
           <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
-             href="{{ url_for('movie_detail', screening_id=s.screening_id) }}">
+             href="{{ url_for('screening_detail', screening_id=s.screening_id) }}">
             <div>
               <strong>{{ s.screening_date or 'TBA' }}</strong>
               {% if s.start_time %} &middot; {{ s.start_time }}{% endif %}

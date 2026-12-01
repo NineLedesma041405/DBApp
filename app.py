@@ -250,6 +250,7 @@ def screening_detail(screening_id):
         )
         booked = cursor.fetchone()["booked"]
         capacity = movie.get("seating_capacity") or 0
+        movie["seats_booked"] = booked
         movie["available_seats"] = max(capacity - booked, 0)
 
         cursor.execute(
@@ -271,7 +272,7 @@ def screening_detail(screening_id):
     payments = get_all_payments(customer_id=customer_id) if customer_id else get_all_payments()
 
     return render_template(
-        "movie_detail.html",
+        "movie_detail_c.html",
         movie=movie,
         other_screenings=other_screenings,
         payment_count=len(payments),
