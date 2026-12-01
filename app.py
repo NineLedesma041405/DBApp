@@ -2,24 +2,19 @@ from flask import Flask, render_template, url_for, request, flash, redirect, ses
 from datetime import datetime, timedelta
 import calendar
 import mysql.connector
+from src.connector import get_connection 
+from src.movie.routes import movie_bp
+from src.payment.routes import payment_bp
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder='ui')
 app.secret_key = 'hello'
+app.register_blueprint(movie_bp)
+app.register_blueprint(payment_bp)
 
 # ADMIN CREDENTIALS
 
 ADMIN_EMAIL_ADDRESS = 'admin@gmail.com'
 ADMIN_MOBILE_NUMBER = '09999999999'
-
-def get_db():
-	'''Connects the database to the app.'''
-
-	return mysql.connector.connect(
-		host='localhost',
-		user='root',
-		passwd='root',
-		database='movie_ticketing_system'
-		)
 
 @app.route('/', methods=['POST', 'GET'])
 def signup():
@@ -46,11 +41,11 @@ def login():
 			session['mobile_number'] = mobile_number
 			return redirect(url_for('customerModule'))
 
-		loginAccount()
-		return redirect(url_for('login'))
+		return loginAccount()
 	
 	session.pop('email_address', None)
 	session.pop('mobile_number', None)
+	session.pop('customer_id', None)
 	return render_template('login.html')
 
 @app.route('/customerModule', methods=['POST', 'GET'])
@@ -58,7 +53,7 @@ def customerModule():
 	'''Displays the customer module.'''
 
 	if 'email_address' in session and 'mobile_number' in session:
-		db = get_db()
+		db = get_connection()
 		cursor = db.cursor()
 
 		try:
@@ -170,7 +165,7 @@ def reportModule():
 	'''Displays the report module.'''
 
 	if 'email_address' in session and 'mobile_number' in session:
-		db = get_db()
+		db = get_connection()
 		cursor = db.cursor()
 
 		movies = []
@@ -299,7 +294,7 @@ def reportModule():
 def signupAccount():
 	'''Registers a new account.'''
 
-	db = get_db()
+	db = get_connection()
 	cursor = db.cursor()
 
 	try:
@@ -334,7 +329,7 @@ def signupAccount():
 def loginAccount():
 	'''Logs in an account.'''
 
-	db = get_db()
+	db = get_connection()
 	cursor = db.cursor()
 
 	try:
@@ -351,11 +346,14 @@ def loginAccount():
 		# If the account already exists, route it to the movie selection page, otherwise, flash an error message
 
 		if row:
-			flash('Found account', 'info') # This message is for checking only, replace with code to route to the movie selection page 
+			session['customer_id'] = row[0]
+			return redirect(url_for('movie.movie_list'))
 		else:
 			flash('Account does not exist', 'error')
+			return redirect(url_for('login'))
 	except mysql.connector.Error as e:
 		flash('Account does not exist', 'error')
+		return redirect(url_for('login'))
 	finally:
 		cursor.close()
 		db.close()
